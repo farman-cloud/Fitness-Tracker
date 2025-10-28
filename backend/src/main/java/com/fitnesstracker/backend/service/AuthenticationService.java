@@ -29,7 +29,7 @@ public class AuthenticationService {
                     throw new UserAlreadyExistsException("User already exists with email: " + request.getEmail());
                 });
         User user = new User();
-        user.setUsername(request.getUsername());
+        user.setDisplayName(request.getUsername());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         return userRepository.save(user);

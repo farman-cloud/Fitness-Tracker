@@ -17,12 +17,14 @@ public class User implements UserDetails {
     private Long id;
 
     @NotBlank(message = "UserName is a required field.")
-    private String username;
+    @Column(nullable = false)
+    private String displayName;
 
     @NotBlank(message = "Email is a required field.")
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(nullable = false)
     private String password;
 
     @Column(nullable = true)
@@ -43,6 +45,11 @@ public class User implements UserDetails {
     @Override
     public String getUsername() {
         return this.email;
+    }
+
+    @Override
+    public String getPassword() {
+        return this.password;
     }
 
     @Override

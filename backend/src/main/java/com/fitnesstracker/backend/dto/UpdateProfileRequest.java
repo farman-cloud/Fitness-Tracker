@@ -8,8 +8,8 @@ import lombok.Data;
 @Data
 public class UpdateProfileRequest {
 
-    @NotBlank(message = "Username cannot be blank")
-    private String username;
+    @NotBlank(message = "Display name cannot be blank")
+    private String displayName;
 
     @Positive(message = "Age must be positive")
     private Integer age;

@@ -6,6 +6,7 @@ import com.fitnesstracker.backend.entity.User;
 import com.fitnesstracker.backend.exception.UsernameConflictException;
 import com.fitnesstracker.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,14 +16,21 @@ import java.math.RoundingMode;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ProfileService {
 
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
     public UserProfileResponse getUserProfile(String userEmail) {
+        log.info("Fetching profile for email: {}", userEmail);
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + userEmail));
+                .orElseThrow(() -> {
+                    log.error("User not found during profile fetch: {}", userEmail);
+                    return new UsernameNotFoundException("User not found: " + userEmail);
+                });
+
+        log.info("User found: ID={}, Email={}, Username={}", user.getId(), user.getEmail(), user.getDisplayName());
 
         return mapUserToProfileResponse(user);
     }
@@ -32,17 +40,14 @@ public class ProfileService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + userEmail));
 
-        // Update username only if it's provided and different
-        if (request.getUsername() != null && !request.getUsername().isBlank() && !request.getUsername().equals(user.getUsername())) {
-            // Check if the new username is already taken by someone else
-            userRepository.findByUsername(request.getUsername()).ifPresent(existingUser -> {
-                // Check if the found user is NOT the current user trying to update their profile
+        if (request.getDisplayName() != null && !request.getDisplayName().isBlank() && !request.getDisplayName().equals(user.getUsername())) {
+            userRepository.findByDisplayName(request.getDisplayName()).ifPresent(existingUser -> {
                 if (!existingUser.getId().equals(user.getId())) {
-                    throw new UsernameConflictException("Username '" + request.getUsername() + "' is already taken.");
+                    throw new UsernameConflictException("Username '" + request.getDisplayName() + "' is already taken.");
                 }
             });
 
-            user.setUsername(request.getUsername());
+            user.setDisplayName(request.getDisplayName());
         }
 
         if (request.getAge() != null) {
@@ -62,7 +67,7 @@ public class ProfileService {
     private UserProfileResponse mapUserToProfileResponse(User user) {
         UserProfileResponse response = new UserProfileResponse();
         response.setId(user.getId());
-        response.setUsername(user.getUsername());
+        response.setDisplayName(user.getDisplayName());
         response.setEmail(user.getEmail());
         response.setAge(user.getAge());
         response.setWeight(user.getWeight());
