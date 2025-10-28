@@ -1,30 +1,30 @@
-import React from 'react'; // Or import { StrictMode } from 'react'
+import React from 'react';
 import ReactDOM from 'react-dom/client';
-// Correct path for index.css (assuming it's in the same src directory)
-import './index.css';
-// Correct path for AppRoutes (assuming it's in src/config/)
-import AppRouters from './config/AppRoutes.jsx';
 import { BrowserRouter } from 'react-router-dom';
+import AppRouters from './config/AppRoutes.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import './index.css';
 import { Toaster } from 'react-hot-toast';
 
-// Get the root element
-const rootElement = document.getElementById('root');
-const root = ReactDOM.createRoot(rootElement);
 
-// Render the app
+const root = ReactDOM.createRoot(document.getElementById('root'));
+
 root.render(
-  // <React.StrictMode> // Temporarily comment out StrictMode if it causes issues
-    <BrowserRouter> {/* BrowserRouter should be the outermost router component */}
-      <AppRouters />
-      <Toaster /* Keep your Toaster config here */
-        position="top-right"
-        reverseOrder={false}
-        gutter={8}
-        toastOptions={{
-          duration: 3000,
-          style: { fontSize: '14px' },
-        }}
-      />
+  <React.StrictMode>
+    <BrowserRouter>
+      {/* AuthProvider wraps the part of the app that needs auth state */}
+      <AuthProvider>
+        <AppRouters /> {/* Main application routes */}
+        <Toaster
+          position="top-right"
+          reverseOrder={false}
+          gutter={8}
+          toastOptions={{
+            duration: 3000,
+            style: { fontSize: '14px' },
+          }}
+        />
+      </AuthProvider>
     </BrowserRouter>
-  // </React.StrictMode>
+  </React.StrictMode>
 );
